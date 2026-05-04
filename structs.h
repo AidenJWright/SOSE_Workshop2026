@@ -14,12 +14,12 @@ struct StructA { char a; int  b; char c; };
 struct StructB { char a; char c; int  b; };
 struct StructC { double d; int i; char c; bool b; };
 
-// Part C — reorder these fields to minimize sizeof
-// Current sizeof: 32 bytes. Target: 16 bytes.
+// Part C — reordered largest-to-smallest: sizeof drops from 32 to 16
+// double(8) + int(4) + char(1) + bool(1) + bool(1) + 1 pad = 16
 struct Wasteful {
-    bool   active;
     double value;
-    char   tag;
     int    count;
+    char   tag;
+    bool   active;
     bool   visible;
 };
