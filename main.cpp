@@ -3,23 +3,29 @@
 int main() {
     int value = 42;
 
-    // TODO 1: Declare a pointer to `value`.
+    // TODO 1
+    int* ptr = &value;
 
-    // TODO 2: Print the address stored in the pointer.
+    // TODO 2
+    printf("Address of value: %p\n", (void*)ptr);
 
-    // TODO 3: Print the value at that address by dereferencing.
+    // TODO 3
+    printf("Dereferenced:     %d\n", *ptr);
 
-    // TODO 4: Change `value` to 100 using only the pointer — no direct assignment to value.
-    //         Print value to confirm it changed.
+    // TODO 4
+    *ptr = 100;
+    printf("value is now:     %d\n", value);
 
-    // TODO 5: Declare a second int named `other` and set it to 99.
-    //         Reseat the pointer to point at `other` instead of `value`.
-    //         Print the new address — it should differ from the one in TODO 2.
+    // TODO 5
+    int other = 99;
+    ptr = &other;
+    printf("Address of other: %p\n", (void*)ptr);
+    // The two addresses printed are different — ptr was reseated to a new variable.
 
-    // TODO 6: Using only pointer arithmetic (no [] operator), print all three
-    //         values of this array.
+    // TODO 6
     int arr[3] = {10, 20, 30};
     int* p = arr;
+    printf("%d %d %d\n", *(p+0), *(p+1), *(p+2));
 
     return 0;
 }
