@@ -10,10 +10,10 @@ static double ms() {
     return duration<double, std::milli>(steady_clock::now().time_since_epoch()).count();
 }
 
-void trap1_slow(Entity** e, int n, float dt);
-void trap1_fast(Entity*  e, int n, float dt);
-void trap2_slow(Particle* p, int n, float dt);
-// void trap2_fast(ParticlePhysics* p, int n, float dt);  // uncomment after TODO A + TODO 2
+void trap1_slow(Entity**        e, int n, float dt);
+void trap1_fast(Entity*         e, int n, float dt);
+void trap2_slow(Particle*       p, int n, float dt);
+void trap2_fast(ParticlePhysics* p, int n, float dt);
 int  trap3_slow(const Agent* a, int n);
 int  trap3_fast(const bool*  a, int n);
 
@@ -53,20 +53,20 @@ int main() {
             memset(fat[i].label, 0, sizeof(fat[i].label));
         }
 
+        ParticlePhysics* lean = new ParticlePhysics[COUNT];
+        for (int i = 0; i < COUNT; i++)
+            lean[i] = {(float)i, (float)i, (float)i, (float)i};
+
         double t = ms();
         for (int r = 0; r < REPS; r++) trap2_slow(fat, COUNT, dt);
         printf("  slow (fat struct):    %6.1f ms\n", ms() - t);
 
-        // TODO: uncomment after completing TODO A in traps.h and TODO 2 in bench.cpp
-        // ParticlePhysics* lean = new ParticlePhysics[COUNT];
-        // for (int i = 0; i < COUNT; i++)
-        //     lean[i] = {(float)i, (float)i, (float)i, (float)i};
-        // t = ms();
-        // for (int r = 0; r < REPS; r++) trap2_fast(lean, COUNT, dt);
-        // printf("  fast (lean struct):   %6.1f ms\n", ms() - t);
-        // delete[] lean;
+        t = ms();
+        for (int r = 0; r < REPS; r++) trap2_fast(lean, COUNT, dt);
+        printf("  fast (lean struct):   %6.1f ms\n", ms() - t);
 
         delete[] fat;
+        delete[] lean;
     }
 
     // ---- Trap 3: scattered active flag ----

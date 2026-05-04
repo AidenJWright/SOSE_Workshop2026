@@ -11,10 +11,12 @@ void trap1_slow(Entity** entities, int count, float dt) {
     }
 }
 
-// TODO 1: Implement trap1_fast using a flat Entity* array.
-//         The loop body is identical — remove the extra pointer hop.
+// Each element is adjacent in memory — no pointer hop, no scatter.
 void trap1_fast(Entity* entities, int count, float dt) {
-    (void)entities; (void)count; (void)dt;
+    for (int i = 0; i < count; i++) {
+        entities[i].x += entities[i].vx * dt;
+        entities[i].y += entities[i].vy * dt;
+    }
 }
 
 // ================================================================
@@ -28,10 +30,13 @@ void trap2_slow(Particle* particles, int count, float dt) {
     }
 }
 
-// TODO 2: After defining ParticlePhysics in traps.h, implement trap2_fast.
-//         Uncomment the signature and fill in the loop body.
-// void trap2_fast(ParticlePhysics* particles, int count, float dt) {
-// }
+// 16-byte struct: 4 fit per cache line vs less than 1 for Particle (80 bytes).
+void trap2_fast(ParticlePhysics* particles, int count, float dt) {
+    for (int i = 0; i < count; i++) {
+        particles[i].x += particles[i].vx * dt;
+        particles[i].y += particles[i].vy * dt;
+    }
+}
 
 // ================================================================
 // TRAP 3
@@ -44,9 +49,10 @@ int trap3_slow(const Agent* agents, int count) {
     return alive;
 }
 
-// TODO 3: Implement trap3_fast using only a bool[] array.
-//         The loop body is one line.
+// 64 flags fit in one cache line vs 3 full Agent structs.
 int trap3_fast(const bool* active, int count) {
-    (void)active; (void)count;
-    return 0;
+    int alive = 0;
+    for (int i = 0; i < count; i++)
+        if (active[i]) alive++;
+    return alive;
 }

@@ -4,10 +4,7 @@ static const int COUNT = 100'000;
 static const int REPS  = 1000;
 
 // ================================================================
-// TRAP 1: Array of pointers.
-//         Each Entity is heap-allocated separately and scattered
-//         across memory. Following each pointer = potential cache miss.
-// Fix: store entities in a flat array instead.
+// TRAP 1: Array of pointers — fixed by using a flat array instead.
 // ================================================================
 struct Entity {
     float x, y;
@@ -15,24 +12,21 @@ struct Entity {
 };
 
 // ================================================================
-// TRAP 2: Hot physics fields mixed with cold metadata.
-//         Particle is 80 bytes; physics only touches the first 16.
-//         Every update drags 64 bytes of label into cache for nothing.
-// Fix: define ParticlePhysics with only the hot fields.
+// TRAP 2: Hot/cold split — ParticlePhysics holds only the 16 bytes
+//         the physics loop actually touches.
 // ================================================================
 struct Particle {
-    float x, y, vx, vy;  // 16 bytes — touched every update
-    char  label[64];      // 64 bytes — never used in the physics loop
+    float x, y, vx, vy;  // 16 bytes — hot
+    char  label[64];      // 64 bytes — cold, never used in physics
 };
 
-// TODO A: Define ParticlePhysics here with only x, y, vx, vy.
+// TODO A solution: only hot fields, 16 bytes, 4 fit per cache line
+struct ParticlePhysics {
+    float x, y, vx, vy;
+};
 
 // ================================================================
-// TRAP 3: `active` flag buried inside Agent.
-//         To check active, the CPU loads 20 bytes per agent
-//         and uses only 1.  A cache line holds just 3 agents.
-// Fix: pull active out into its own bool[] array.
-//      A cache line then holds 64 flags instead of 3.
+// TRAP 3: Active flag extracted to its own array.
 // ================================================================
 struct Agent {
     float x, y, vx, vy;  // 16 bytes
