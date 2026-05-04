@@ -5,52 +5,36 @@ struct Player { float x; float y; int health; };
 struct Logger { int level; };
 struct Mesh   { float vertices[1024]; int vertex_count; };
 
-// =============================================================================
-// PART A
-// For each function below, change the parameter type to the best option.
-// Your choices: T  |  T&  |  const T&  |  T*
-// Add a one-line comment to each explaining your choice.
-//
-// Things to consider:
-//   - Does the function need to modify the value?
-//   - Must null / "no value" be a valid input?
-//   - How large is the type? How often is this called?
-//   - Does using a pointer here create cost or complexity with no benefit?
-// =============================================================================
-
-// 1. Reads a Config to print settings. Must never modify it.
-void print_config(Config cfg) {
+// 1. const Config& — large struct (72 bytes), read-only, null is never valid
+void print_config(const Config& cfg) {
     printf("%dx%d fullscreen=%d\n", cfg.width, cfg.height, cfg.fullscreen);
 }
 
-// 2. Must set player.health = 0. Caller always has a valid Player.
-void kill_player(Player player) {
+// 2. Player& — must mutate, caller guarantees a valid object, no null case
+void kill_player(Player& player) {
     player.health = 0;
 }
 
-// 3. Takes an optional Logger — callers may pass nullptr when they don't have one.
-void process(Logger logger) {
+// 3. Logger* — nullptr is explicitly valid ("no logger"), so a pointer is required
+void process(Logger* logger) {
+    if (logger) printf("log level: %d\n", logger->level);
     printf("processing\n");
 }
 
-// 4. Increments a small int; the change must be visible to the caller.
-void increment(int value) {
+// 4. int& — must mutate the caller's variable; int is small but mutation requires &
+void increment(int& value) {
     value++;
 }
 
-// 5. Receives a large Mesh for rendering, called 60x/second. Must not modify it.
-void draw_mesh(Mesh mesh) {
+// 5. const Mesh& — 4100 bytes, read-only, called 60x/sec; copying this would be ~246KB/sec of pointless work
+void draw_mesh(const Mesh& mesh) {
     printf("drawing %d vertices\n", mesh.vertex_count);
 }
 
-// =============================================================================
-// PART B
-// `scale` uses a pointer but doesn't need to — null is never valid here.
-// Rewrite it to use a reference, then fix the call site in main().
-// =============================================================================
-
-void scale(float* value, float factor) {
-    *value *= factor;
+// Part B: reference replaces pointer — null was never valid, so the pointer
+// added complexity with no benefit. Call site no longer needs the & operator.
+void scale(float& value, float factor) {
+    value *= factor;
 }
 
 int main() {
@@ -64,19 +48,19 @@ int main() {
     print_config(cfg);
 
     kill_player(player);
-    printf("health after kill: %d\n", player.health);  // expected: 0
+    printf("health after kill: %d\n", player.health);  // 0
 
-    process(logger);
-    // TODO: after fixing Part A, this should also compile with no logger passed.
+    process(&logger);   // pass address of a real logger
+    process(nullptr);   // valid — logger is optional
 
     increment(n);
-    printf("n after increment: %d\n", n);              // expected: 6
+    printf("n after increment: %d\n", n);              // 6
 
     draw_mesh(mesh);
 
     float speed = 5.0f;
-    scale(&speed, 2.0f);
-    printf("speed: %.1f\n", speed);                    // expected: 10.0
+    scale(speed, 2.0f);                                // no & at the call site
+    printf("speed: %.1f\n", speed);                    // 10.0
 
     return 0;
 }
