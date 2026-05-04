@@ -3,21 +3,19 @@
 
 struct Vec2 { float x; float y; };
 
-// TODO 1: Fix normalize so the result is visible to the caller.
-//         The math inside is correct — only the signature needs to change.
-void normalize(Vec2 v) {
+void normalize(Vec2& v) {
     float len = sqrtf(v.x * v.x + v.y * v.y);
     v.x /= len;
     v.y /= len;
 }
 
-// TODO 2: Fix reset so the result is visible to the caller.
-void reset(int score) {
+void reset(int& score) {
     score = 0;
 }
 
-// TODO 3: Do NOT change this function.
-//         Write a comment in main() explaining why pass-by-value is correct here.
+// Pass-by-value is correct here: add() produces a new value from its inputs
+// and has no reason to mutate them. Ints are trivially cheap to copy.
+// The caller doesn't expect a or b to change — returning the result is cleaner.
 int add(int a, int b) {
     return a + b;
 }
@@ -25,15 +23,13 @@ int add(int a, int b) {
 int main() {
     Vec2 dir = {3.0f, 4.0f};
     normalize(dir);
-    printf("%.2f %.2f\n", dir.x, dir.y);  // expected: 0.60 0.80
+    printf("%.2f %.2f\n", dir.x, dir.y);  // 0.60 0.80
 
     int score = 100;
     reset(score);
-    printf("%d\n", score);                // expected: 0
+    printf("%d\n", score);                // 0
 
-    printf("%d\n", add(2, 3));           // expected: 5
-
-    // TODO 3 — explain here why add() is correct as-is:
+    printf("%d\n", add(2, 3));           // 5
 
     return 0;
 }
