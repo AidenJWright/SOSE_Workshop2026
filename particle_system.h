@@ -13,12 +13,15 @@ struct Particle {
 };
 
 // ================================================================
-// TODO 1: Define ParticleSystem using SoA layout.
-//         One array per field — no per-particle struct.
-//         Each array has MAX_PARTICLES elements.
+// TODO 1: SoA layout — one array per field, indexed by particle ID
 // ================================================================
 struct ParticleSystem {
-    // your fields here
+    float x[MAX_PARTICLES];
+    float y[MAX_PARTICLES];
+    float vx[MAX_PARTICLES];
+    float vy[MAX_PARTICLES];
+    float lifetime[MAX_PARTICLES];
+    bool  active[MAX_PARTICLES];
 };
 
 // AoS functions — already implemented in particle_system.cpp, do not modify
@@ -26,7 +29,7 @@ void aos_init  (Particle* particles, int count);
 void aos_update(Particle* particles, int count, float dt);
 void aos_report(const Particle* particles, int count);
 
-// TODO 2: After defining ParticleSystem above, declare your SoA functions here.
-//   void soa_init  (ParticleSystem& ps, int count);
-//   void soa_update(ParticleSystem& ps, int count, float dt);
-//   void soa_report(const ParticleSystem& ps, int count);
+// SoA functions
+void soa_init  (ParticleSystem& ps, int count);
+void soa_update(ParticleSystem& ps, int count, float dt);
+void soa_report(const ParticleSystem& ps, int count);

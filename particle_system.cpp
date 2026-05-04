@@ -29,17 +29,34 @@ void aos_report(const Particle* particles, int count) {
 }
 
 // ================================================================
-// SoA — implement these after completing the TODOs in particle_system.h
+// SoA — same logic, each field accessed through its own array
 // ================================================================
 
-// TODO 3: Implement soa_init — mirror aos_init but write into separate arrays.
-// void soa_init(ParticleSystem& ps, int count) {
-// }
+void soa_init(ParticleSystem& ps, int count) {
+    for (int i = 0; i < count; i++) {
+        ps.x[i]        = (float)i;
+        ps.y[i]        = 0.0f;
+        ps.vx[i]       = 1.0f;
+        ps.vy[i]       = 0.5f;
+        ps.lifetime[i] = 3.0f;
+        ps.active[i]   = true;
+    }
+}
 
-// TODO 4: Implement soa_update — same logic as aos_update, using SoA arrays.
-// void soa_update(ParticleSystem& ps, int count, float dt) {
-// }
+void soa_update(ParticleSystem& ps, int count, float dt) {
+    for (int i = 0; i < count; i++) {
+        if (!ps.active[i]) continue;
+        ps.x[i]        += ps.vx[i] * dt;
+        ps.y[i]        += ps.vy[i] * dt;
+        ps.lifetime[i] -= dt;
+        if (ps.lifetime[i] <= 0.0f)
+            ps.active[i] = false;
+    }
+}
 
-// TODO 5: Implement soa_report — count and print active particles.
-// void soa_report(const ParticleSystem& ps, int count) {
-// }
+void soa_report(const ParticleSystem& ps, int count) {
+    int active = 0;
+    for (int i = 0; i < count; i++)
+        if (ps.active[i]) active++;
+    printf("SoA: %d / %d particles active\n", active, count);
+}
